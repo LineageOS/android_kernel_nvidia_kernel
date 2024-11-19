@@ -141,6 +141,10 @@ struct host1x {
 	struct reset_control_bulk_data resets[2];
 	unsigned int nresets;
 
+	/* Syncpoint shim */
+	phys_addr_t shim_base;
+	u32 shim_stride;
+
 	struct iommu_group *group;
 	struct iommu_domain *domain;
 	struct iova_domain iova;
