@@ -12,6 +12,7 @@
 #include <linux/list.h>
 #include <linux/module.h>
 #include <linux/of.h>
+#include <linux/of_address.h>
 #include <linux/of_platform.h>
 #include <linux/platform_device.h>
 #include <linux/pm_runtime.h>
@@ -511,6 +512,34 @@ static int host1x_get_resets(struct host1x *host)
 	return 0;
 }
 
+static int host1x_get_syncpt_shim(struct host1x *host)
+{
+	struct device_node *np = host->dev->of_node, *shim_np;
+	u64 base, size;
+	int err;
+
+	shim_np = of_parse_phandle(np, "nvidia,syncpoint-shim", 0);
+	if (!shim_np)
+		return 0;
+
+	err = of_property_read_reg(shim_np, 0, &base, &size);
+	of_node_put(shim_np);
+	if (err) {
+		dev_err(host->dev, "syncpoint shim node has invalid reg property: %d\n", err);
+		return err;
+	}
+
+	host->shim_stride = size / host->info->nb_pts;
+	if (host->shim_stride != 0x1000 && host->shim_stride != 0x10000) {
+		dev_err(host->dev, "syncpoint shim has unexpected stride %u\n", host->shim_stride);
+		return err;
+	}
+
+	host->shim_base = base;
+
+	return 0;
+}
+
 static int host1x_probe(struct platform_device *pdev)
 {
 	struct host1x *host;
@@ -583,6 +612,10 @@ static int host1x_probe(struct platform_device *pdev)
 		if (err)
 			return err;
 	}
+
+	err = host1x_get_syncpt_shim(host);
+	if (err)
+		return err;
 
 	host->clk = devm_clk_get(&pdev->dev, NULL);
 	if (IS_ERR(host->clk)) {
