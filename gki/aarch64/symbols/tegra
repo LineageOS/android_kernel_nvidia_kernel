@@ -1384,6 +1384,7 @@
   host1x_context_device_bus_type
   of_device_uevent
   of_dma_configure_id
+  of_property_read_reg
   platform_device_put
   pm_generic_freeze
   pm_generic_poweroff
@@ -2534,6 +2535,8 @@
   dma_buf_unmap_attachment_unlocked
   dma_buf_vmap_unlocked
   dma_buf_vunmap_unlocked
+  dma_fence_unwrap_first
+  dma_fence_unwrap_next
   dma_get_sgtable_attrs
   dma_mmap_attrs
   driver_find_device
