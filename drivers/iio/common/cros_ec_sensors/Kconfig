@@ -1,0 +1,21 @@
+config IIO_CROS_EC_SENSORS
+	tristate "ChromeOS EC motion sensors"
+	depends on MFD_CROS_EC
+	depends on IIO
+	help
+	  Expose accelerometers and gyroscopes dynamically reported by the
+	  ChromeOS Embedded Controller through IIO. The driver provides
+	  raw axis readings and controls for the output data rate and
+	  the EC sampling period.
+
+	  Select IIO_CROS_EC_SENSORS_RING for buffered FIFO events.
+
+config IIO_CROS_EC_SENSORS_RING
+	tristate "Pixel C ChromeOS EC sensor FIFO ring"
+	depends on IIO_CROS_EC_SENSORS
+	select IIO_BUFFER
+	select IIO_KFIFO_BUF
+	select IIO_TRIGGERED_BUFFER
+	help
+	  Expose the Pixel C EC motion-sense FIFO as one event-driven IIO
+	  ring device using the v2 packed FIFO ABI and MKBP notifier.
