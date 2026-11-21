@@ -180,6 +180,70 @@ struct cros_ec_dev {
 	u32 features[2];
 };
 
+/*
+ * Legacy Pixel C / ChromeOS motion-sense ABI used by the EC child drivers.
+ *
+ * The current Android 4.9 command header only describes the early, fixed
+ * three-sensor form of MOTIONSENSE_CMD_DUMP.  The Pixel C EC uses the later
+ * dynamically-sized form, so keep the wire structures local to this MFD/IIO
+ * boundary instead of changing the generic command header ABI.
+ */
+#define CROS_EC_MOTIONSENSE_CMD_EC_RATE	2
+#define CROS_EC_MOTIONSENSE_CMD_SENSOR_ODR	3
+#define CROS_EC_MOTIONSENSE_CMD_SENSOR_RANGE	4
+#define CROS_EC_MOTIONSENSE_CMD_DATA		6
+#define CROS_EC_MOTION_SENSE_NO_VALUE		(-1)
+#define CROS_EC_MOTIONSENSE_TYPE_ACCEL		0
+#define CROS_EC_MOTIONSENSE_TYPE_GYRO		1
+#define CROS_EC_MOTIONSENSE_MAX_SENSORS		32
+
+struct cros_ec_motion_sense_params {
+	u8 cmd;
+	union {
+		struct {
+			u8 max_sensor_count;
+		} dump;
+		struct {
+			u8 sensor_num;
+		} sensor;
+		struct {
+			u8 sensor_num;
+			u8 roundup;
+			u16 reserved;
+			s32 data;
+		} config;
+	};
+} __packed;
+
+struct cros_ec_motion_sensor_data {
+	u8 flags;
+	u8 sensor_num;
+	s16 data[3];
+} __packed;
+
+struct cros_ec_motion_sense_response {
+	union {
+		struct {
+			u8 module_flags;
+			u8 sensor_count;
+			struct cros_ec_motion_sensor_data sensor[0];
+		} dump;
+		struct {
+			u8 type;
+			u8 location;
+			u8 chip;
+		} info;
+		struct cros_ec_motion_sensor_data data;
+		struct {
+			s32 ret;
+		} value;
+	};
+} __packed;
+
+struct cros_ec_sensor_platform {
+	u8 sensor_num;
+};
+
 /**
  * cros_ec_suspend - Handle a suspend operation for the ChromeOS EC device
  *
