@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "100437be_cc797881",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 14048
+      },
+      "writtenOn": "2026-11-23T22:07:24Z",
+      "side": 1,
+      "message": "A couple thoughts, from an initial glance-through. First, what is this based on? Is it a mainline backport or 3.18 forward port? And the defconfig changes should go in the main defconfig. The smaug snippet is only for things that conflict in the common build. This should be a no-op on the shields and jetsons.",
+      "revId": "7501088e32ce007d39987c073c0139ca65d30d8b",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
