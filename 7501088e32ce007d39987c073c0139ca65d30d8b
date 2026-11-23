@@ -16,6 +16,24 @@
       "message": "A couple thoughts, from an initial glance-through. First, what is this based on? Is it a mainline backport or 3.18 forward port? And the defconfig changes should go in the main defconfig. The smaug snippet is only for things that conflict in the common build. This should be a no-op on the shields and jetsons.",
       "revId": "7501088e32ce007d39987c073c0139ca65d30d8b",
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f8556296_0bd8e25a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 38824
+      },
+      "writtenOn": "2026-11-23T22:46:32Z",
+      "side": 1,
+      "message": "It\u0027s a forward port from the Pixel C\u0027s 3.18 kernel (kernel/tegra, android-tegra-dragon-3.18), not a mainline backport. It brings over the DUMP/INFO sensor registration in cros_ec_dev, the accel/gyro IIO provider and the FIFO ring, cut down to what the HAL needs and moved onto 4.9\u0027s cros_ec command interface. Timestamp handling follows kernel/tegra bb7cae67567f. Mainline\u0027s sensorhub was a reference only; it\u0027s diverged too far to backport cleanly.\n\nPS4 moves both configs back into tegra_android_defconfig. The drivers only probe under a Cros-EC that reports motion sensors, and none of the Shield/Jetson DTs have one, so it\u0027s a no-op there.",
+      "parentUuid": "100437be_cc797881",
+      "revId": "7501088e32ce007d39987c073c0139ca65d30d8b",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     }
   ]
 }
