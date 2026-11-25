@@ -16,6 +16,24 @@
       "message": "I notice that in the uevent change that there\u0027s a \u0027(null)\u0027 in the path name. That sounds to me like the driver either isn\u0027t setting something right or is missing some config info. Can you look into that and see if the names can be normalized?",
       "revId": "25acb90a9955073ce917c90337d477862774de88",
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9d313e3b_a7cc5d25",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 38824
+      },
+      "writtenOn": "2026-11-25T18:16:14Z",
+      "side": 1,
+      "message": "Good catch. The ID and flag channels were marked modified with IIO_NO_MOD, so the core printed a NULL modifier name. That came straight over from 3.18. PS6 drops the modifier, so they\u0027re in_accel_id_* and in_accel_flag_* now. The HAL picks channels by scan index, so nothing else changes. Checked on the tablet with the matching ueventd change: the new names are there and rotation still works.",
+      "parentUuid": "49deb8d5_21e2866f",
+      "revId": "25acb90a9955073ce917c90337d477862774de88",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     }
   ]
 }
