@@ -1408,6 +1408,10 @@ enum motionsense_command {
 	MOTIONSENSE_NUM_CMDS
 };
 
+#define MOTIONSENSE_CMD_DATA 6
+#define MOTIONSENSE_CMD_FIFO_INFO 7
+#define MOTIONSENSE_CMD_FIFO_READ 9
+
 enum motionsensor_id {
 	EC_MOTION_SENSOR_ACCEL_BASE = 0,
 	EC_MOTION_SENSOR_ACCEL_LID = 1,
@@ -1443,6 +1447,10 @@ enum motionsensor_chip {
 /* Sensor flag masks used for the dump sub-command. */
 #define MOTIONSENSE_SENSOR_FLAG_PRESENT (1<<0)
 
+/* Flag masks of FIFO records. */
+#define MOTIONSENSE_SENSOR_FLAG_FLUSH (1<<0)
+#define MOTIONSENSE_SENSOR_FLAG_TIMESTAMP (1<<1)
+
 /*
  * Send this value for the data element to only perform a read. If you
  * send any other value, the EC will interpret it as data to set and will
@@ -1472,6 +1480,11 @@ struct ec_params_motion_sense {
 			/* Should be element of enum motionsensor_id. */
 			uint8_t sensor_num;
 		} info;
+
+		/* Used for MOTIONSENSE_CMD_FIFO_READ. */
+		struct {
+			uint32_t max_data_vector;
+		} fifo_read;
 
 		/*
 		 * Used for MOTIONSENSE_CMD_SENSOR_ODR and
@@ -1528,6 +1541,32 @@ struct ec_response_motion_sense {
 			int32_t ret;
 		} ec_rate, sensor_odr, sensor_range, kb_wake_angle;
 	};
+} __packed;
+
+/* Version 2 motion-sense FIFO records used by the Pixel C EC. */
+struct ec_response_motion_sensor_data {
+	uint8_t flags;
+	uint8_t sensor_num;
+	union {
+		int16_t data[3];
+		struct {
+			uint16_t rsvd;
+			uint32_t timestamp;
+		} __packed;
+	};
+} __packed;
+
+struct ec_response_motion_sense_fifo_info {
+	uint16_t size;
+	uint16_t count;
+	uint32_t timestamp;
+	uint16_t total_lost;
+	uint16_t lost[0];
+} __packed;
+
+struct ec_response_motion_sense_fifo_data {
+	uint32_t number_data;
+	struct ec_response_motion_sensor_data data[0];
 } __packed;
 
 /*****************************************************************************/
@@ -1908,6 +1947,11 @@ union ec_response_get_next_data {
 
 	/* Unaligned */
 	uint32_t  host_event;
+
+	struct {
+		uint8_t rsvd[3];
+		struct ec_response_motion_sense_fifo_info info;
+	} sensor_fifo;
 } __packed;
 
 struct ec_response_get_next_event {

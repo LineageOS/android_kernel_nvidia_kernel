@@ -123,6 +123,120 @@ static int cros_ec_check_features(struct cros_ec_dev *ec, int feature)
 	return ec->features[feature / 32] & EC_FEATURE_MASK_0(feature);
 }
 
+static int cros_ec_motion_xfer(struct cros_ec_dev *ec,
+		struct cros_ec_motion_sense_params *params,
+		void *response, size_t response_size)
+{
+	struct cros_ec_command *msg;
+	unsigned int size;
+	int ret;
+
+	if (response_size > ec->ec_dev->max_response)
+		return -EMSGSIZE;
+
+	size = max_t(unsigned int, sizeof(*params), response_size);
+	msg = kzalloc(sizeof(*msg) + size, GFP_KERNEL);
+	if (!msg)
+		return -ENOMEM;
+
+	msg->version = 2;
+	msg->command = EC_CMD_MOTION_SENSE_CMD + ec->cmd_offset;
+	msg->outsize = sizeof(*params);
+	msg->insize = response_size;
+	memcpy(msg->data, params, sizeof(*params));
+
+	ret = cros_ec_cmd_xfer_status(ec->ec_dev, msg);
+	if (ret >= 0) {
+		memcpy(response, msg->data, response_size);
+		/* A positive return is the response length. */
+		ret = 0;
+	}
+
+	kfree(msg);
+	return ret;
+}
+
+static void cros_ec_sensors_register(struct cros_ec_dev *ec)
+{
+	struct cros_ec_motion_sense_params params = { };
+	struct cros_ec_motion_sense_response response = { };
+	struct cros_ec_sensor_platform *platforms;
+	struct mfd_cell *cells;
+	int ret = 0, i, id, sensor_count;
+
+	params.cmd = MOTIONSENSE_CMD_DUMP;
+	ret = cros_ec_motion_xfer(ec, &params, &response,
+				  sizeof(response.dump));
+	if (ret) {
+		dev_warn(ec->dev, "cannot query EC motion sensors: %d\n", ret);
+		return;
+	}
+
+	sensor_count = response.dump.sensor_count;
+	if (sensor_count > CROS_EC_MOTIONSENSE_MAX_SENSORS) {
+		dev_warn(ec->dev, "invalid EC motion sensor count: %d\n",
+			 sensor_count);
+		return;
+	}
+
+	cells = kcalloc(sensor_count, sizeof(*cells), GFP_KERNEL);
+	platforms = kcalloc(sensor_count, sizeof(*platforms), GFP_KERNEL);
+	if (!cells || !platforms) {
+		dev_err(ec->dev, "unable to allocate EC motion sensor cells\n");
+		kfree(cells);
+		kfree(platforms);
+		return;
+	}
+
+	for (i = 0, id = 0; i < sensor_count; i++) {
+		params.cmd = MOTIONSENSE_CMD_INFO;
+		params.sensor.sensor_num = i;
+		ret = cros_ec_motion_xfer(ec, &params, &response,
+					  sizeof(response.info));
+		if (ret) {
+			dev_warn(ec->dev, "cannot query EC sensor %d: %d\n",
+				 i, ret);
+			continue;
+		}
+
+		switch (response.info.type) {
+		case MOTIONSENSE_TYPE_ACCEL:
+			cells[id].name = "cros-ec-accel";
+			break;
+		case MOTIONSENSE_TYPE_GYRO:
+			cells[id].name = "cros-ec-gyro";
+			break;
+		default:
+			dev_dbg(ec->dev, "ignoring EC sensor %d of type %d\n",
+				i, response.info.type);
+			continue;
+		}
+
+		platforms[id].sensor_num = i;
+		cells[id].id = i;
+		cells[id].platform_data = &platforms[id];
+		cells[id].pdata_size = sizeof(platforms[id]);
+		id++;
+	}
+
+	/* The sensor drivers take their buffered samples from the FIFO. */
+	if (id && cros_ec_check_features(ec, EC_FEATURE_MOTION_SENSE_FIFO)) {
+		ret = cros_ec_sensors_fifo_init(ec);
+		if (ret)
+			dev_warn(ec->dev,
+				 "cannot set up the EC sensor FIFO: %d\n", ret);
+	}
+
+	if (id)
+		ret = mfd_add_devices(ec->dev, 0, cells, id, NULL, 0, NULL);
+	if (ret)
+		dev_err(ec->dev, "failed to register EC motion sensors: %d\n",
+			ret);
+
+	kfree(platforms);
+	kfree(cells);
+}
+
 /* Device file ops */
 static int ec_device_open(struct inode *inode, struct file *filp)
 {
@@ -329,6 +443,9 @@ static int ec_device_probe(struct platform_device *pdev)
 				"failed to add cros-usbpd-charger device: %d\n",
 				retval);
 	}
+
+	if (cros_ec_check_features(ec, EC_FEATURE_MOTION_SENSE))
+		cros_ec_sensors_register(ec);
 
 	retval = device_add(&ec->class_dev);
 	if (retval) {

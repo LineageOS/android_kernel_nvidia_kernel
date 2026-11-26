@@ -43,4 +43,6 @@ struct cros_ec_readmem {
 #define CROS_EC_DEV_IOCXCMD   _IOWR(CROS_EC_DEV_IOC, 0, struct cros_ec_command)
 #define CROS_EC_DEV_IOCRDMEM  _IOWR(CROS_EC_DEV_IOC, 1, struct cros_ec_readmem)
 
+int cros_ec_sensors_fifo_init(struct cros_ec_dev *ec);
+
 #endif /* _CROS_EC_DEV_H_ */
