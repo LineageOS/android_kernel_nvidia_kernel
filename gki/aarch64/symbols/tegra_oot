@@ -1,10 +1,10 @@
 [abi_symbol_list]
 # commonly used symbols
   alloc_chrdev_region
-  alloc_pages_exact_noprof
   __alloc_pages_noprof
   alloc_workqueue_noprof
   alt_cb_patch_nops
+  anon_inode_getfile
   __arch_copy_from_user
   __arch_copy_to_user
   arch_invalidate_pmem
@@ -12,8 +12,6 @@
   __bitmap_clear
   bitmap_find_next_zero_area_off
   __bitmap_set
-  blocking_notifier_chain_register
-  blocking_notifier_chain_unregister
   bpf_trace_run1
   bpf_trace_run2
   bpf_trace_run3
@@ -40,11 +38,9 @@
   clk_set_rate
   clk_unprepare
   complete
-  completion_done
   __const_udelay
   __copy_overflow
   __cpu_online_mask
-  _ctype
   debugfs_create_bool
   debugfs_create_dir
   debugfs_create_file_full
@@ -62,7 +58,6 @@
   device_create
   device_create_file
   device_destroy
-  device_property_read_u32_array
   device_register
   device_remove_file
   device_set_wakeup_capable
@@ -80,7 +75,6 @@
   devm_kmalloc
   devm_of_icc_get
   devm_platform_ioremap_resource
-  __devm_regmap_init_i2c
   __devm_regmap_init_mmio_clk
   devm_request_threaded_irq
   __devm_reset_control_get
@@ -109,6 +103,8 @@
   dma_buf_unmap_attachment
   dma_fence_add_callback
   dma_fence_array_ops
+  dma_fence_chain_ops
+  dma_fence_chain_walk
   dma_fence_context_alloc
   dma_fence_default_wait
   dma_fence_init
@@ -119,7 +115,6 @@
   dma_map_page_attrs
   dma_map_resource
   dma_map_sg_attrs
-  dma_map_sgtable
   dma_set_coherent_mask
   dma_set_mask
   dma_unmap_page_attrs
@@ -133,7 +128,6 @@
   down_write_trylock
   drm_gem_object_free
   dump_stack
-  efi
   enable_irq
   fd_install
   fget
@@ -148,38 +142,21 @@
   fput
   free_irq
   __free_pages
-  free_pages_exact
   generic_file_llseek
-  gen_pool_add_owner
-  gen_pool_alloc_algo_owner
-  gen_pool_create
-  gen_pool_destroy
-  gen_pool_free_owner
+  get_device
   get_unused_fd_flags
   gpiod_get_raw_value
-  gpiod_get_value_cansleep
   gpiod_set_raw_value
   gpiod_to_irq
-  gpio_free
-  gpio_request
-  gpio_to_desc
   hrtimer_cancel
   hrtimer_setup
   hrtimer_start_range_ns
   i2c_del_driver
-  i2c_get_adapter
-  i2c_put_adapter
   i2c_register_driver
   i2c_smbus_read_byte_data
   i2c_smbus_write_byte_data
-  i2c_transfer
   icc_put
   icc_set_bw
-  idr_alloc
-  idr_destroy
-  idr_find
-  idr_get_next
-  idr_remove
   __init_rwsem
   __init_swait_queue_head
   init_wait_entry
@@ -188,7 +165,6 @@
   iommu_get_domain_for_dev
   __ioremap_prot
   iounmap
-  iov_iter_kvec
   irq_set_irq_wake
   is_vmalloc_addr
   jiffies
@@ -197,7 +173,6 @@
   kasan_flag_enabled
   kfree
   kfree_const
-  kimage_voffset
   __kmalloc_cache_noprof
   kmalloc_caches
   __kmalloc_large_noprof
@@ -226,17 +201,14 @@
   log_post_write_mmio
   log_read_mmio
   log_write_mmio
-  mas_find
   mem_alloc_profiling_key
   memcmp
   memcpy
   memcpy_fromio
   memcpy_toio
-  memremap
   mem_section
   memset
   memstart_addr
-  memunmap
   misc_deregister
   misc_register
   __mmap_lock_do_trace_acquire_returned
@@ -259,7 +231,6 @@
   of_find_node_by_name
   of_find_node_opts_by_path
   of_find_property
-  of_get_named_gpio
   of_get_property
   of_match_device
   of_property_read_bool
@@ -277,7 +248,8 @@
   pci_save_state
   pci_set_master
   pci_unregister_driver
-  __per_cpu_offset
+  percpu_counter_add_batch
+  percpu_counter_batch
   perf_trace_buf_alloc
   perf_trace_run_bpf_submit
   pfn_is_map_memory
@@ -312,7 +284,6 @@
   put_unused_fd
   queue_delayed_work_on
   queue_work_on
-  ___ratelimit
   _raw_spin_lock
   _raw_spin_lock_irqsave
   _raw_spin_unlock
@@ -325,7 +296,6 @@
   regcache_mark_dirty
   regcache_sync
   register_chrdev_region
-  regmap_read
   regmap_update_bits_base
   regmap_write
   release_firmware
@@ -360,13 +330,8 @@
   single_open
   single_release
   sized_strscpy
-  snd_pcm_format_width
-  snd_soc_dapm_to_component
-  snd_soc_get_volsw
   snd_soc_info_enum_double
   snd_soc_info_volsw
-  snd_soc_jack_report
-  snd_soc_put_volsw
   snprintf
   soc_device_match
   sort
@@ -379,7 +344,6 @@
   strlcat
   strlen
   strncmp
-  strncpy
   strnlen
   strstr
   __sw_hweight64
@@ -388,7 +352,6 @@
   sysfs_create_file_ns
   sysfs_create_group
   sysfs_create_link
-  sysfs_emit
   sysfs_remove_group
   system_percpu_wq
   tegra_bpmp_get
@@ -442,72 +405,11 @@
   vunmap
   vzalloc_noprof
   wait_for_completion
-  wait_for_completion_interruptible
-  wait_for_completion_timeout
   __wake_up
   wake_up_process
   __warn_printk
   ww_mutex_lock
   ww_mutex_unlock
-  xa_load
-
-# required by efivarfs.ko
-  bcmp
-  d_add
-  d_alloc
-  d_instantiate
-  d_make_root
-  dput
-  drop_nlink
-  efi_status_to_err
-  efivar_get_next_variable
-  efivar_get_variable
-  efivar_is_available
-  efivar_lock
-  efivar_ops_nh
-  efivar_query_variable_info
-  efivar_set_variable_locked
-  efivar_supports_writes
-  efivar_unlock
-  fileattr_fill_flags
-  find_next_child
-  fs_param_is_gid
-  fs_param_is_uid
-  __fs_parse
-  get_next_ino
-  get_tree_single
-  guid_parse
-  hex_to_bin
-  inc_nlink
-  inode_init_once
-  inode_just_drop
-  inode_set_ctime_current
-  inode_set_flags
-  iput
-  kill_litter_super
-  lockref_get
-  __mark_inode_dirty
-  memdup_user
-  new_inode
-  overflowgid
-  overflowuid
-  register_filesystem
-  setattr_copy
-  setattr_prepare
-  set_default_d_op
-  simple_dir_operations
-  simple_inode_init_ts
-  simple_lookup
-  simple_recursive_removal
-  strncasecmp
-  strreplace
-  try_lookup_noperm
-  ucs2_as_utf8
-  ucs2_strnlen
-  ucs2_strsize
-  ucs2_utf8size
-  unregister_filesystem
-  uuid_is_valid
 
 # required by fusb301.ko
   __dev_fwnode
@@ -530,6 +432,9 @@
   devfreq_unregister_notifier
   devfreq_update_interval
 
+# required by host1x-fence.ko
+  dma_fence_remove_callback
+
 # required by host1x-nvhost.ko
   clk_bulk_disable
   clk_bulk_enable
@@ -540,7 +445,6 @@
   of_machine_compatible_match
 
 # required by nvgpu.ko
-  anon_inode_getfile
   arch_timer_read_counter
   async_schedule_node
   async_synchronize_cookie
@@ -555,6 +459,7 @@
   devfreq_remove_device
   device_show_int
   devm_free_irq
+  devm_fwnode_gpiod_get_index
   devm_iounmap
   dev_pm_opp_find_freq_ceil
   dev_pm_opp_get_opp_count
@@ -565,13 +470,15 @@
   dma_buf_end_cpu_access
   dma_buf_vmap
   dma_buf_vunmap
-  dma_fence_chain_ops
-  dma_fence_chain_walk
   dma_mmap_attrs
   driver_create_file
   driver_remove_file
   fdget
+  flush_work
+  fwnode_gpiod_get_index
   gpiod_get_direction
+  gpiod_get_value_cansleep
+  gpiod_put
   int_sqrt
   kasprintf
   kernel_restart
@@ -603,6 +510,7 @@
   strncat
   __sw_hweight32
   sysfs_remove_link
+  system_unbound_wq
   tegra_fuse_readl
   tegra_sku_info
   _totalram_pages
@@ -744,6 +652,7 @@
   drm_universal_plane_init
   drm_vma_node_is_allowed
   drm_vma_offset_lookup_locked
+  idr_get_next
   kobject_uevent_env
   mutex_is_locked
   noop_llseek
@@ -764,6 +673,7 @@
 # required by nvidia-vrs-pseq.ko
   devm_mfd_add_devices
   devm_regmap_add_irq_chip
+  __devm_regmap_init_i2c
   regmap_irq_get_domain
 
 # required by nvidia.ko
@@ -776,17 +686,20 @@
   __clk_is_enabled
   clk_set_parent
   complete_all
+  completion_done
   console_lock
   console_unlock
   contig_page_data
   cpufreq_get
   __cpu_possible_mask
+  _ctype
   devm_gpio_request_one
   devm_of_platform_populate
   dev_pm_opp_remove
   __dma_sync_sg_for_device
   __dma_sync_single_for_device
   down_trylock
+  efi
   filp_close
   free_pages
   full_name_hash
@@ -795,20 +708,29 @@
   get_task_pid
   gpiod_direction_input
   gpiod_direction_output_raw
+  gpio_free
+  gpio_request
+  gpio_to_desc
   i2c_add_adapter
   i2c_del_adapter
+  i2c_get_adapter
   i2c_new_client_device
+  i2c_put_adapter
+  i2c_transfer
   i2c_unregister_device
   init_pid_ns
   iommu_sva_bind_device
   iommu_sva_get_pasid
   iommu_sva_unbind_device
+  iov_iter_kvec
   iterate_fd
   jiffies_to_usecs
+  kimage_voffset
   kvasprintf
   __kvmalloc_node_noprof
   memory_block_size_bytes
   memset_io
+  __mmdrop
   mod_node_page_state
   mutex_lock_interruptible
   __ndelay
@@ -816,6 +738,7 @@
   of_dma_configure_id
   offline_and_remove_memory
   of_get_child_by_name
+  of_get_named_gpio
   __of_parse_phandle_with_args
   of_property_count_elems_of_size
   of_property_read_u64
@@ -849,6 +772,7 @@
   pci_write_config_byte
   pci_write_config_dword
   pci_write_config_word
+  __per_cpu_offset
   pid_vnr
   platform_get_irq_byname
   put_pid
@@ -875,6 +799,7 @@
   vmf_insert_pfn_prot
   vm_insert_page
   vprintk
+  wait_for_completion_interruptible
   wait_for_random_bytes
 
 # required by nvmap.ko
@@ -887,10 +812,12 @@
   debugfs_create_x64
   devm_krealloc
   find_vma
-  get_device
   get_file_rcu
   get_user_pages
   kfree_sensitive
+  mas_find
+  memremap
+  memunmap
   mmput
   nonseekable_open
   of_phandle_iterator_init
@@ -903,10 +830,9 @@
   param_set_bool
   param_set_int
   param_set_uint
-  percpu_counter_add_batch
-  percpu_counter_batch
   platform_device_unregister
   __put_task_struct_rcu_cb
+  ___ratelimit
   rb_next
   __rt_mutex_init
   rt_mutex_lock
@@ -922,6 +848,7 @@
   __xa_alloc
   xa_destroy
   xa_erase
+  xa_load
 
 # required by nvpmodel-clk-cap.ko
   clk_set_max_rate
@@ -939,107 +866,30 @@
   rtc_tm_to_time64
   rtc_update_irq
 
-# required by optee.ko
-  __arm_smccc_hvc
-  __arm_smccc_smc
-  bitmap_free
-  bitmap_zalloc
-  bus_for_each_dev
-  __cpuhp_remove_state
-  __cpuhp_setup_state
-  __cpu_present_mask
-  device_property_read_string
-  devm_memremap
-  devm_memunmap
-  disable_percpu_irq
-  enable_percpu_irq
-  free_percpu
-  free_percpu_irq
-  irq_check_status_bit
-  irq_dispose_mapping
-  msleep_interruptible
-  nr_cpu_ids
-  pcpu_alloc_noprof
-  __request_percpu_irq
-  wait_for_completion_killable
-
 # required by pwm-tegra-tachometer.ko
   devm_pwmchip_alloc
   __pwmchip_add
   pwmchip_remove
   __sw_hweight8
 
-# required by snd-soc-rt5640.ko
-  device_property_read_bool
-  __devm_add_action
-  devm_clk_get_optional
-  devm_gpiod_get_optional
-  gpiod_get_value
-  gpiod_set_consumer_name
-  gpiod_set_value_cansleep
-  mod_delayed_work_on
-  regmap_register_patch
-  snd_soc_add_component_controls
-  snd_soc_component_read
-  snd_soc_component_update_bits
-  snd_soc_component_write
-  snd_soc_dapm_add_routes
-  snd_soc_dapm_disable_pin_unlocked
-  snd_soc_dapm_force_bias_level
-  snd_soc_dapm_force_enable_pin_unlocked
-  snd_soc_dapm_get_bias_level
-  snd_soc_dapm_get_enum_double
-  snd_soc_dapm_get_volsw
-  snd_soc_dapm_new_controls
-  snd_soc_dapm_put_enum_double
-  snd_soc_dapm_put_volsw
-  snd_soc_dapm_sync_unlocked
-  snd_soc_get_enum_double
-  snd_soc_params_to_frame_size
-  snd_soc_put_enum_double
-  system_long_wq
-
 # required by snd-soc-tegra-utils.ko
   snd_ctl_add
   snd_ctl_new1
+  snd_pcm_format_width
   snd_soc_dapm_dai_get_connected_widgets
+  snd_soc_jack_report
   snd_soc_runtime_set_dai_fmt
+
+# required by snd-soc-tegra186-arad.ko
+  regmap_read
+  snd_soc_dapm_to_component
 
 # required by snd-soc-tegra210-afc.ko
   snd_soc_info_xr_sx
 
-# required by tee.ko
-  add_uevent_var
-  anon_inode_getfd
-  bus_register
-  bus_unregister
-  cdev_device_add
-  cdev_device_del
-  class_find_device
-  class_register
-  class_unregister
-  compat_ptr_ioctl
-  device_initialize
-  dma_alloc_pages
-  dma_free_pages
-  dma_heap_add
-  dma_heap_get_drvdata
-  _find_next_zero_bit
-  gen_pool_first_fit_align
-  gen_pool_virt_to_phys
-  idr_replace
-  in_egroup_p
-  iov_iter_extract_pages
-  iov_iter_npages
-  sha1_final
-  sha1_init
-  sha1_update
-  unpin_user_pages
-  uuid_null
-  __xa_cmpxchg
-  xa_find
-  xa_find_after
-  xa_store
+# required by snd-soc-tegra210-iqc.ko
+  snd_soc_get_volsw
+  snd_soc_put_volsw
 
 # required by tegra-bpmp-bwmgr.ko
   sysfs_chmod_file
@@ -1051,6 +901,7 @@
 # required by tegra-dce.ko
   bus_find_device
   device_link_add
+  device_property_read_u32_array
   device_property_read_u8_array
   _find_first_bit
   __flush_workqueue
@@ -1073,6 +924,7 @@
   tegra_ivc_total_queue_size
   tegra_ivc_write_advance
   tegra_ivc_write_get_next_frame
+  wait_for_completion_timeout
 
 # required by tegra-se-nvrng.ko
   devm_platform_ioremap_resource_byname
@@ -1109,6 +961,7 @@
   crypto_transfer_skcipher_request_to_engine
   device_get_match_data
   devm_clk_get_enabled
+  dma_map_sgtable
   memcpy_from_sglist
   memcpy_to_sglist
   sg_nents
