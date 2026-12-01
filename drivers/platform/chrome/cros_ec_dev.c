@@ -206,6 +206,9 @@ static void cros_ec_sensors_register(struct cros_ec_dev *ec)
 		case MOTIONSENSE_TYPE_GYRO:
 			cells[id].name = "cros-ec-gyro";
 			break;
+		case MOTIONSENSE_TYPE_LIGHT:
+			cells[id].name = "cros-ec-light";
+			break;
 		default:
 			dev_dbg(ec->dev, "ignoring EC sensor %d of type %d\n",
 				i, response.info.type);

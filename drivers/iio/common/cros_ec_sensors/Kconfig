@@ -1,5 +1,5 @@
 config IIO_CROS_EC_SENSORS
-	tristate "ChromeOS EC motion sensors"
+	tristate "ChromeOS EC motion and light sensors"
 	depends on MFD_CROS_EC && CROS_EC_CHARDEV
 	depends on IIO
 	select IIO_BUFFER
@@ -9,3 +9,4 @@ config IIO_CROS_EC_SENSORS
 	  Embedded Controller as one IIO device per sensor, with raw axis
 	  readings, scale and sampling frequency. When the EC has a sensor
 	  FIFO, each device also has a triggered buffer fed from it.
+	  An ambient light sensor is exposed with its illuminance in lux.

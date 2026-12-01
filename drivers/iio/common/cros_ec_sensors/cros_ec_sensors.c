@@ -11,6 +11,10 @@
  * The EC only samples for the AP and fills the FIFO while the AP has set a
  * rate, so the rate is sent to the EC while the buffer runs and set back to 0
  * when it stops.
+ *
+ * The ambient light sensor is a device with in_illuminance_input in lux, as
+ * in the mainline cros_ec_light_prox driver. The EC samples it on its own to
+ * dim the lightbar, so it is only read directly.
  */
 
 #include <linux/iio/buffer.h>
@@ -132,10 +136,11 @@ static int cros_ec_sensor_read_raw(struct iio_dev *indio_dev,
 	mutex_lock(&state->lock);
 	switch (mask) {
 	case IIO_CHAN_INFO_RAW:
+	case IIO_CHAN_INFO_PROCESSED:
 		/*
-		 * DATA returns the last sample the EC queued for the AP. It
+		 * DATA returns the sensor's last sample. For a motion sensor it
 		 * only changes while a buffer runs, as the EC does not sample
-		 * for the AP otherwise.
+		 * it for the AP otherwise.
 		 */
 		params.cmd = MOTIONSENSE_CMD_DATA;
 		params.sensor.sensor_num = state->platform->sensor_num;
@@ -143,7 +148,11 @@ static int cros_ec_sensor_read_raw(struct iio_dev *indio_dev,
 					  sizeof(response.data));
 		if (ret)
 			break;
-		*val = response.data.data[chan->channel2 - IIO_MOD_X];
+		/* Lux is unsigned; bright light goes past 32767. */
+		if (chan->type == IIO_LIGHT)
+			*val = (u16)response.data.data[0];
+		else
+			*val = response.data.data[chan->channel2 - IIO_MOD_X];
 		ret = IIO_VAL_INT;
 		break;
 	case IIO_CHAN_INFO_SCALE:
@@ -397,6 +406,17 @@ static const struct iio_info cros_ec_sensor_info = {
 	.driver_module = THIS_MODULE,
 };
 
+static const struct iio_info cros_ec_light_info = {
+	.read_raw = cros_ec_sensor_read_raw,
+	.driver_module = THIS_MODULE,
+};
+
+static const struct iio_chan_spec cros_ec_light_channel = {
+	.type = IIO_LIGHT,
+	.info_mask_separate = BIT(IIO_CHAN_INFO_PROCESSED),
+	.scan_index = -1,
+};
+
 static int cros_ec_sensor_probe(struct platform_device *pdev)
 {
 	struct cros_ec_sensor_state *state;
@@ -427,6 +447,18 @@ static int cros_ec_sensor_probe(struct platform_device *pdev)
 		return ret;
 	state->type = response.info.type;
 
+	indio_dev->dev.parent = &pdev->dev;
+	indio_dev->name = pdev->name;
+	indio_dev->modes = INDIO_DIRECT_MODE;
+	platform_set_drvdata(pdev, indio_dev);
+
+	if (state->type == MOTIONSENSE_TYPE_LIGHT) {
+		indio_dev->info = &cros_ec_light_info;
+		indio_dev->channels = &cros_ec_light_channel;
+		indio_dev->num_channels = 1;
+		return devm_iio_device_register(&pdev->dev, indio_dev);
+	}
+
 	/*
 	 * Motion-sense versions before 3 do not report the supported rates.
 	 * Use the defaults the mainline driver assumes for such ECs.
@@ -440,10 +472,7 @@ static int cros_ec_sensor_probe(struct platform_device *pdev)
 	}
 	state->odr = state->frequencies[1];
 
-	indio_dev->dev.parent = &pdev->dev;
-	indio_dev->name = pdev->name;
 	indio_dev->info = &cros_ec_sensor_info;
-	indio_dev->modes = INDIO_DIRECT_MODE;
 	for (i = CROS_EC_SENSOR_X; i <= CROS_EC_SENSOR_Z; i++) {
 		state->channels[i].type =
 			state->type == MOTIONSENSE_TYPE_GYRO ?
@@ -464,7 +493,6 @@ static int cros_ec_sensor_probe(struct platform_device *pdev)
 		IIO_CHAN_SOFT_TIMESTAMP(CROS_EC_SENSOR_TIMESTAMP);
 	indio_dev->channels = state->channels;
 	indio_dev->num_channels = ARRAY_SIZE(state->channels);
-	platform_set_drvdata(pdev, indio_dev);
 
 	/* Without a FIFO, only direct reads are available. */
 	if (state->ec_dev->sensors_fifo) {
@@ -490,6 +518,7 @@ static int cros_ec_sensor_probe(struct platform_device *pdev)
 static const struct platform_device_id cros_ec_sensor_ids[] = {
 	{ .name = "cros-ec-accel" },
 	{ .name = "cros-ec-gyro" },
+	{ .name = "cros-ec-light" },
 	{ }
 };
 MODULE_DEVICE_TABLE(platform, cros_ec_sensor_ids);
@@ -503,5 +532,5 @@ static struct platform_driver cros_ec_sensor_driver = {
 };
 module_platform_driver(cros_ec_sensor_driver);
 
-MODULE_DESCRIPTION("ChromeOS EC motion sensors for the Google Pixel C");
+MODULE_DESCRIPTION("ChromeOS EC motion and light sensors for the Google Pixel C");
 MODULE_LICENSE("GPL v2");
