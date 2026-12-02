@@ -382517,6 +382517,12 @@ function {
   parameter_id: 0xe5b69de1
 }
 function {
+  id: 0xfdb2dd0c
+  return_type_id: 0x6d7f5ff6
+  parameter_id: 0x0258f96e
+  parameter_id: 0xe02e14d6
+}
+function {
   id: 0xfdcd0d43
   return_type_id: 0x1f190ac8
   parameter_id: 0x10e06ecb
@@ -383876,6 +383882,15 @@ elf_symbol {
   crc: 0x3d1a1bcf
   type_id: 0xce0d9e89
   full_name: "__dma_fence_unwrap_merge"
+}
+elf_symbol {
+  id: 0xd3c48730
+  name: "__dma_need_sync"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0xd353d64d
+  type_id: 0xfdb2dd0c
+  full_name: "__dma_need_sync"
 }
 elf_symbol {
   id: 0x0a6e3e89
@@ -469300,6 +469315,7 @@ interface {
   symbol_id: 0x3567a2e8
   symbol_id: 0x95c24824
   symbol_id: 0xfa3b077f
+  symbol_id: 0xd3c48730
   symbol_id: 0x0a6e3e89
   symbol_id: 0xea82bb33
   symbol_id: 0xa7647412

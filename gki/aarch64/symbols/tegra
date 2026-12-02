@@ -1695,6 +1695,7 @@
   dev_pm_opp_add_dynamic
   dma_fence_free
   dma_fence_get_status
+  __dma_need_sync
   dma_resv_fini
   dma_resv_get_singleton
   dma_resv_init
